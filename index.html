@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TempMail — Email Sekali Pakai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.30.0/tabler-icons.min.css" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #21262d;
+    --border: rgba(48,54,61,1);
+    --border2: rgba(48,54,61,.6);
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #484f58;
+    --green: #1D9E75;
+    --green-light: #2dd4a0;
+    --green-bg: rgba(29,158,117,.12);
+    --green-border: rgba(29,158,117,.4);
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .app { width: 100%; max-width: 580px; }
+
+  /* Header */
+  .header { text-align: center; margin-bottom: 2.5rem; }
+  .header-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--green-bg); border: 1px solid var(--green-border);
+    color: var(--green-light); font-size: 11px; font-weight: 600;
+    padding: 4px 14px; border-radius: 20px; letter-spacing: 1.2px;
+    text-transform: uppercase; margin-bottom: 1rem;
+  }
+  .header h1 {
+    font-size: 38px; font-weight: 800; letter-spacing: -2px;
+    background: linear-gradient(135deg, #e6edf3 40%, #2dd4a0);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; line-height: 1.05;
+  }
+  .header p { font-size: 14px; color: var(--text2); margin-top: 8px; }
+
+  /* Card */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 1.2px;
+    text-transform: uppercase; color: var(--text3); margin-bottom: 12px;
+  }
+
+  /* Input row */
+  .input-row { display: flex; gap: 8px; }
+  .input-row input {
+    flex: 1;
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 11px 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .input-row input:focus { border-color: var(--green); }
+  .input-row input::placeholder { color: var(--text3); }
+
+  .btn {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600; font-size: 13px;
+    padding: 11px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    background: var(--bg3);
+    color: var(--text2);
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--border2); color: var(--text); background: var(--bg); }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--green); color: #fff; border-color: var(--green);
+  }
+  .btn-primary:hover { background: #17876a; border-color: #17876a; color: #fff; }
+
+  /* Email display */
+  .email-display { display: none; margin-top: 1rem; }
+  .email-display.show { display: block; }
+  .email-box {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--green-bg); border: 1px solid var(--green-border);
+    border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 10px;
+  }
+  .email-addr {
+    font-family: 'Space Mono', monospace;
+    font-size: 15px; font-weight: 700;
+    color: var(--green-light); flex: 1; word-break: break-all;
+  }
+  .copy-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--green); padding: 6px; border-radius: 6px;
+    transition: background .15s; font-size: 18px; display: flex; align-items: center;
+  }
+  .copy-btn:hover { background: rgba(29,158,117,.2); }
+
+  .controls { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* Status bar */
+  .status-bar {
+    display: flex; align-items: center;
+    justify-content: space-between; margin-bottom: 14px;
+  }
+  .status-dot { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text2); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text3); flex-shrink: 0; }
+  .dot.live { background: var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(29,158,117,.4); }
+    50% { box-shadow: 0 0 0 6px rgba(29,158,117,0); }
+  }
+  .count-badge {
+    font-size: 12px; font-family: 'Space Mono', monospace;
+    background: rgba(56,139,253,.15); color: #58a6ff;
+    padding: 2px 10px; border-radius: 12px; border: 1px solid rgba(56,139,253,.2);
+  }
+
+  /* Inbox */
+  .inbox { display: flex; flex-direction: column; gap: 8px; }
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 3rem 0; gap: 10px;
+    color: var(--text3);
+  }
+  .empty-state i { font-size: 40px; }
+  .empty-state p { font-size: 13px; }
+
+  /* Message card */
+  .msg-card {
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); padding: 12px 14px;
+    cursor: pointer; transition: all .15s; position: relative; overflow: hidden;
+  }
+  .msg-card:hover { border-color: var(--border); background: var(--bg2); }
+  .msg-card.unread { border-left: 3px solid var(--green); padding-left: 11px; }
+  .msg-from {
+    font-size: 13px; font-weight: 600; color: var(--text);
+    margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .msg-subject {
+    font-size: 12px; color: var(--text2);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 5px;
+  }
+  .msg-meta { display: flex; justify-content: space-between; font-size: 11px; font-family: 'Space Mono', monospace; color: var(--text3); }
+
+  /* Message detail */
+  .msg-detail { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border2); }
+  .msg-detail.open { display: block; }
+  .detail-from { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .detail-sub { font-size: 11px; color: var(--text3); margin-bottom: 10px; }
+  .detail-body {
+    font-size: 13px; color: var(--text2); line-height: 1.7;
+    background: var(--bg2); border-radius: var(--radius-sm);
+    border: 1px solid var(--border2);
+    padding: 12px; word-break: break-word; white-space: pre-wrap;
+    max-height: 220px; overflow-y: auto;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--bg3); border: 1px solid var(--green-border);
+    color: var(--green-light);
+    padding: 9px 20px; border-radius: 20px;
+    font-size: 13px; font-weight: 600;
+    transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+    z-index: 999; pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Loading */
+  .spin {
+    display: inline-block; width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,.3); border-top-color: #fff;
+    border-radius: 50%; animation: spinr .6s linear infinite;
+  }
+  @keyframes spinr { to { transform: rotate(360deg); } }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div><span class="header-badge"><i class="ti ti-mail"></i> TempMail</span></div>
+    <h1>Email Sekali Pakai</h1>
+    <p>Buat email sementara instan — tanpa daftar, tanpa ribet</p>
+  </div>
+
+  <div class="card" id="create-card">
+    <div class="section-label" id="create-label">Buat Email Baru</div>
+    <div class="input-row">
+      <input type="text" id="alias-input" placeholder="alias (opsional, misal: johndoe)" autocomplete="off" autocorrect="off" spellcheck="false" />
+      <button class="btn btn-primary" id="create-btn" onclick="createEmail()">
+        <i class="ti ti-plus"></i> Buat
+      </button>
+    </div>
+
+    <div class="email-display" id="email-display">
+      <div class="email-box">
+        <span class="email-addr" id="email-addr">—</span>
+        <button class="copy-btn" onclick="copyEmail()" title="Salin email">
+          <i class="ti ti-copy"></i>
+        </button>
+      </div>
+      <div class="controls">
+        <button class="btn" onclick="refreshInbox()">
+          <i class="ti ti-refresh"></i> Refresh
+        </button>
+        <button class="btn" onclick="resetAll()">
+          <i class="ti ti-trash"></i> Hapus & Buat Baru
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="inbox-card" style="display:none">
+    <div class="status-bar">
+      <div class="status-dot">
+        <div class="dot live" id="status-dot"></div>
+        <span id="status-text">Aktif · auto-refresh 10 detik</span>
+      </div>
+      <span class="count-badge" id="msg-count">0 pesan</span>
+    </div>
+    <div id="inbox-view">
+      <div class="inbox">
+        <div class="empty-state">
+          <i class="ti ti-inbox"></i>
+          <p>Inbox kosong — kirim email ke alamat di atas</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let currentEmailId = null;
+  let currentEmail = null;
+  let autoRefreshTimer = null;
+  let openMsgIdx = null;
+  let allMessages = [];
+
+  const BASE = 'https://api-nanzz.my.id/docs/api/tools/tempmail';
+  const CORS = 'https://corsproxy.io/?url=';
+
+  async function apiFetch(url) {
+    const res = await fetch(CORS + encodeURIComponent(url));
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function setBtn(loading) {
+    const btn = document.getElementById('create-btn');
+    btn.innerHTML = loading
+      ? '<span class="spin"></span> Membuat...'
+      : '<i class="ti ti-plus"></i> Buat';
+    btn.disabled = loading;
+  }
+
+  async function createEmail() {
+    const alias = document.getElementById('alias-input').value.trim();
+    const a = alias || ('user' + Math.floor(Math.random() * 9999));
+    setBtn(true);
+    try {
+      const data = await apiFetch(BASE + '/tempmail2-create.php?alias=' + encodeURIComponent(a));
+      if (data.status && data.result) {
+        currentEmailId = data.result.email_id;
+        currentEmail = data.result.email;
+        document.getElementById('email-addr').textContent = currentEmail;
+        document.getElementById('email-display').classList.add('show');
+        document.getElementById('inbox-card').style.display = 'block';
+        document.getElementById('alias-input').style.display = 'none';
+        document.getElementById('create-label').textContent = 'Email Aktif';
+        loadInbox();
+        startAutoRefresh();
+        showToast('✓ Email berhasil dibuat!');
+      } else {
+        showToast('Gagal membuat email, coba lagi');
+      }
+    } catch (e) {
+      showToast('Error: ' + (e.message || 'koneksi gagal'));
+    }
+    setBtn(false);
+  }
+
+  async function loadInbox() {
+    if (!currentEmailId) return;
+    try {
+      const data = await apiFetch(BASE + '/tempmail2-inbox.php?id=' + currentEmailId);
+      if (data.status && data.result) {
+        allMessages = data.result.messages || [];
+        document.getElementById('msg-count').textContent = allMessages.length + ' pesan';
+        renderInbox();
+      }
+    } catch (e) {
+      // silent fail on auto-refresh
+    }
+  }
+
+  function renderInbox() {
+    const view = document.getElementById('inbox-view');
+    if (!allMessages.length) {
+      view.innerHTML = '<div class="inbox"><div class="empty-state"><i class="ti ti-inbox"></i><p>Inbox kosong — kirim email ke alamat di atas</p></div></div>';
+      return;
+    }
+    const items = allMessages.map((m, i) => {
+      const from = m.from || m.sender || m.from_addr || 'Tidak diketahui';
+      const subject = m.subject || '(Tanpa Subjek)';
+      const date = m.date || m.created_at || m.time || '';
+      const body = m.body || m.text_body || m.html_body || m.content || m.text || m.html || '';
+      const isOpen = openMsgIdx === i;
+      return `<div class="msg-card ${isOpen ? '' : 'unread'}" onclick="toggleMsg(${i})">
+        <div class="msg-from"><i class="ti ti-user-circle" style="font-size:13px;margin-right:4px;vertical-align:-1px"></i>${esc(from)}</div>
+        <div class="msg-subject">${esc(subject)}</div>
+        <div class="msg-meta"><span>${esc(date)}</span><span><i class="ti ti-chevron-${isOpen ? 'up' : 'down'}" style="font-size:12px"></i></span></div>
+        ${isOpen ? `<div class="msg-detail open" onclick="event.stopPropagation()">
+          <div class="detail-from">${esc(from)}</div>
+          <div class="detail-sub">${esc(subject)} &middot; ${esc(date)}</div>
+          <div class="detail-body">${stripHtml(body) || '<em style="opacity:.5">Isi email kosong</em>'}</div>
+        </div>` : ''}
+      </div>`;
+    }).join('');
+    view.innerHTML = '<div class="inbox">' + items + '</div>';
+  }
+
+  function toggleMsg(i) {
+    openMsgIdx = openMsgIdx === i ? null : i;
+    renderInbox();
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function stripHtml(s) {
+    if (!s) return '';
+    const tmp = document.createElement('div');
+    tmp.innerHTML = s;
+    return esc(tmp.textContent || tmp.innerText || '');
+  }
+
+  function copyEmail() {
+    if (!currentEmail) return;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(currentEmail).then(() => showToast('✓ Email disalin!'));
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = currentEmail;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('✓ Email disalin!');
+    }
+  }
+
+  function refreshInbox() {
+    loadInbox();
+    showToast('Memperbarui inbox...');
+  }
+
+  function startAutoRefresh() {
+    clearInterval(autoRefreshTimer);
+    autoRefreshTimer = setInterval(loadInbox, 10000);
+  }
+
+  function resetAll() {
+    clearInterval(autoRefreshTimer);
+    currentEmailId = null; currentEmail = null;
+    allMessages = []; openMsgIdx = null;
+    document.getElementById('email-display').classList.remove('show');
+    document.getElementById('inbox-card').style.display = 'none';
+    document.getElementById('alias-input').style.display = '';
+    document.getElementById('alias-input').value = '';
+    document.getElementById('create-label').textContent = 'Buat Email Baru';
+    showToast('Email dihapus');
+  }
+
+  document.getElementById('alias-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') createEmail();
+  });
+</script>
+</body>
+</html>
